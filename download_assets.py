@@ -30,7 +30,7 @@ def download(item):
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         temp = path.with_name(path.name + ".part")
-        request = urllib.request.Request(url, headers={"User-Agent": "embedded-lab/1.0"})
+        request = urllib.request.Request(url, headers={"User-Agent": "raspberry-pi-vision/1.0"})
         with urllib.request.urlopen(request, timeout=90) as response, temp.open("wb") as output:
             while chunk := response.read(1024 * 1024):
                 output.write(chunk)

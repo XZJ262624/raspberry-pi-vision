@@ -12,7 +12,8 @@ __pycache__/
 *.pem
 *.key
 /修改前备份_*/
-/检查结果_20261125/
-/检查结果_20261112/*.png
-/检查结果_20261112/*.jpg
-/检查结果_20261112/viewer_before_color_update.html
+/检查结果_*/
+/项目交接说明.txt
+/项目迁移包_*/
+/tests/*.png
+/tests/*browser_check.json

@@ -1,37 +1,49 @@
-# 树莓派 4B 嵌入式实验
+# 树莓派视觉识别 · Raspberry Pi Vision
 
-项目包含三项 GPIO 硬件实验和一套 CSI 摄像头视觉程序。视觉程序在树莓派上推理，通过浏览器切换人脸检测、表情分类、手写英文字母识别和纯预览。切换时保持同一摄像头会话，帧号连续，模型首次使用时加载。
+在树莓派 4B 上运行的本地视觉应用。CSI 摄像头持续采集画面，浏览器显示带标注的实时预览。点击按钮即可在人脸检测、表情分类、手写英文字母识别和纯预览之间切换。所有模式共用一个摄像头会话，模型在首次使用时加载。
 
-## 实验内容
-
-| 模块 | 功能 |
+| 功能 | 画面与结果 |
 | --- | --- |
-| 激光发射 | 定时开关输出，结束时关闭 |
-| 旋转编码器 | 顺逆转分别增减计数，按压清零 |
-| 光遮断与激光联动 | 遮挡时点亮指示激光，每次进入遮挡计数一次 |
-| 人脸检测 | YuNet 生成检测框、检测分数和当前帧人脸数 |
-| 表情分类 | 使用 OpenCV Zoo 预训练模型对人脸的可见表情分类，低分显示为不确定 |
-| 手写字母 | 使用 EMNIST Letters 训练 HOG 与线性 SVM，识别单个 A–Z 字母，输出前三个候选 |
+| 人脸检测 | YuNet 标出每张人脸的位置、检测分数及当前帧人脸数。 |
+| 表情分类 | 对面积最大的三张人脸分别预测七类可见表情，模型分数低于 0.45 时显示“不确定”。 |
+| 手写字母 | 将白纸上的单个深色字母放入绿色框。HOG 与线性 SVM 输出 A–Z 候选，详细结果显示前三名。 |
+| 纯预览 | 查看摄像头画面，调整镜头方向、距离和光线。 |
 
-## 启动摄像头实验
+## 安装与启动
 
-在已部署的树莓派 4B 上使用 OV5647 摄像头。运行环境包括 Python 3.13、OpenCV 4.12、NumPy 和 Picamera2。电脑已配置 SSH 别名 `rpi4b` 时，在电脑终端运行以下命令。
+已验证的设备为树莓派 4B 和 OV5647 CSI 摄像头，运行环境为 64 位 Debian 13、Python 3.13、OpenCV 4.12 和系统 Picamera2。三个推理模型已随仓库提供。以下命令适用于已安装 Picamera2 和 Python venv 的树莓派系统。
 
-```powershell
-ssh -t -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:127.0.0.1:8080 rpi4b "cd /home/dav/embedded_lab/lab_ai && bash run.sh"
+```bash
+cd ~
+git clone https://github.com/XZJ262624/raspberry-pi-vision.git
+cd raspberry-pi-vision
+python3 -m venv --system-site-packages .venv
+.venv/bin/python -m pip install opencv-python-headless==4.12.0.88
+bash run.sh
 ```
 
-打开 [本机实验页面](http://127.0.0.1:18080)，点击顶部按钮切换功能。字母识别时，将白纸上的单个深色字母放入绿色框内。按 `Ctrl+C` 结束程序。
+程序默认进入纯预览。在电脑的另一个终端建立 SSH 隧道，将 `rpi4b` 替换为树莓派的 SSH 别名或 `用户名@地址`。
 
-## 代码与复现
+```bash
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:127.0.0.1:8080 rpi4b
+```
 
-源码位于 [项目迁移包](项目迁移包_20261112/)。其中 `lab_laser`、`lab_encoder`、`lab_light_laser` 对应三项硬件实验，`lab_ai` 包含视觉程序、页面、三个模型和样本。部署时将各实验目录放在树莓派项目根目录下。[视觉实验说明](项目迁移包_20261112/lab_ai/README.txt)记录了各模式的用法、模型来源和数据许可说明。
+保持两个终端开启，在浏览器访问 [实时预览](http://127.0.0.1:18080)。在运行程序的终端按 `Ctrl+C` 即可释放摄像头。
 
-在树莓派已配置的 `lab_ai` 目录运行 `.venv/bin/python verify_lab.py` 可用公开样本和测试视频复查推理、页面通信和模式切换。重训字母模型时，先运行 `download_assets.py` 获取训练数据，再在装有 scikit-learn 的电脑上运行 `train_letters.py`。
+## 使用图片验证
 
-## 已记录的结果
+```bash
+bash run.sh face --image data/opencv_expression_example.jpg --port 0
+bash run.sh letters --image letter_samples/A.png --port 0
+.venv/bin/python verify.py
+```
 
-- 三项 GPIO 实验已完成实物测试。CSI 摄像头已验证 640×480 采集与 SSH 转发预览。
-- 离线公开样本检出 5 张人脸，字母 A 和空白纸过滤通过。视频测试在同一进程完成 8 次模式切换，并验证模型加载失败后的恢复。[模式切换验证记录](检查结果_20261112/mode_deployment_check.json)
-- 字母模型在 EMNIST 独立测试集的 20,800 张图像上取得 90.29% 的首选准确率和 98.24% 的前三候选命中率。[测试集评估](项目迁移包_20261112/lab_ai/output/letters_metrics.json)
-- 浏览器已验证四个模式按钮和移动端布局。纸面手写字母及真人表情的现场效果仍待记录。[页面验证记录](检查结果_20261112/color_update_browser_check.json)
+图片输入处理一帧后退出。结果保存在 `output/run_*/` 内，包含标注画面 `latest.jpg`、最后一帧结果 `latest.json` 和逐帧记录 `events.jsonl`。视频输入、画面旋转、运行时长等选项见[使用指南](docs/usage.txt)。
+
+## 模型与验证记录
+
+人脸检测和表情分类使用 OpenCV Zoo 的预训练模型。字母识别使用 EMNIST Letters 的 62,400 张图像训练，在 20,800 张独立测试图像上取得 90.29% 的首选准确率和 98.24% 的前三候选命中率。这里的准确率仅适用于该数据集。[评估与混淆矩阵](output/letters_metrics.json)
+
+历史验证覆盖 OV5647 的 640×480 采集、公开样本中的 5 张人脸、字母 A、空白纸过滤和同一进程内 8 次模式切换。[模式切换记录](verification/mode_deployment_check.json) · [浏览器布局检查](verification/color_update_browser_check.json)
+
+重训字母模型时，在安装了 OpenCV、NumPy 和 scikit-learn 的电脑上运行 `python download_assets.py` 获取训练数据，然后运行 `python train_letters.py`。数据和预训练模型的来源见[资源清单](assets_manifest.json)，第三方许可与上游说明保存在 [models](models/) 目录。

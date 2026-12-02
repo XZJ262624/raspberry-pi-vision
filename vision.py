@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local CSI camera experiments: face detection, letters and facial expression.
+"""CSI camera vision application: face detection, letters and facial expression.
 
 No cloud inference. Preview binds to 127.0.0.1; use an SSH port forward.
 Expression labels describe visual appearance, not a person's actual mental state.

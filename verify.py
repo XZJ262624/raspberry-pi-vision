@@ -13,7 +13,7 @@ import urllib.error
 import cv2
 import numpy as np
 from letters import LetterModel, camera_ink
-from vision_lab import FaceDetector, ExpressionModel
+from vision import FaceDetector, ExpressionModel
 
 ROOT=Path(__file__).resolve().parent
 cv2.setNumThreads(2)
@@ -42,7 +42,7 @@ report={"public_example_faces_detected":len(faces),"blank_frame_no_faces":True,
 with tempfile.TemporaryDirectory(prefix="vision_verify_") as temporary:
     folder=Path(temporary); video=folder/"test.avi"
     # Run the actual face CLI without a gallery; verify every detection is reported.
-    subprocess.run([sys.executable,str(ROOT/"vision_lab.py"),"face","--image",
+    subprocess.run([sys.executable,str(ROOT/"vision.py"),"face","--image",
                     str(ROOT/"data/opencv_expression_example.jpg"),"--port","0",
                     "--output",str(folder/"face")],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     result=json.loads((folder/"face/latest.json").read_text(encoding="utf-8"))
@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix="vision_verify_") as temporary:
     for _ in range(160):writer.write(video_frame)
     writer.release()
     # Omit the initial mode to verify the unified launch defaults to preview.
-    command=[sys.executable,str(ROOT/"vision_lab.py"),"--video",str(video),
+    command=[sys.executable,str(ROOT/"vision.py"),"--video",str(video),
              "--port",str(port),"--duration","18","--fps","5","--output",str(folder/"run")]
     with (folder/"process.log").open("w",encoding="utf-8") as log:
         process=subprocess.Popen(command,stdout=log,stderr=subprocess.STDOUT)
@@ -130,13 +130,13 @@ with tempfile.TemporaryDirectory(prefix="vision_verify_") as temporary:
 
     # A missing optional model must not terminate an already-running preview.
     isolated=folder/'missing_model';isolated.mkdir();(isolated/'models').mkdir()
-    for name in ('vision_lab.py','viewer.html','letters.py'):
+    for name in ('vision.py','viewer.html','letters.py'):
         shutil.copy2(ROOT/name,isolated/name)
     shutil.copy2(ROOT/'models/yunet.onnx',isolated/'models/yunet.onnx')
     with socket.socket() as listener:
         listener.bind(('127.0.0.1',0));failure_port=listener.getsockname()[1]
     base=f'http://127.0.0.1:{failure_port}'
-    command=[sys.executable,str(isolated/'vision_lab.py'),'--video',str(video),
+    command=[sys.executable,str(isolated/'vision.py'),'--video',str(video),
              '--port',str(failure_port),'--duration','12','--output',str(folder/'recovery')]
     with (folder/'recovery.log').open('w',encoding='utf-8') as log:
         process=subprocess.Popen(command,stdout=log,stderr=subprocess.STDOUT)

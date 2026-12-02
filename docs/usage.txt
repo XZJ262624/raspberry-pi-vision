@@ -1,12 +1,12 @@
-树莓派第三部分：OpenCV 图像识别实验
+树莓派视觉识别使用指南
 
-部署位置：/home/dav/embedded_lab/lab_ai
+部署位置：~/raspberry-pi-vision
 环境：Python 3.13 + OpenCV headless 4.12.0 + 系统 NumPy/Picamera2。
 一个程序内切换三种识别模式，适用于本机约 1GB 内存。无需 sudo，不使用云端推理。
 
 一、先看摄像头画面
 在树莓派 VS Code 终端运行：
-  cd /home/dav/embedded_lab/lab_ai
+  cd ~/raspberry-pi-vision
   bash run.sh
 默认进入纯预览；浏览器上方可点击“人脸检测”“表情识别”“手写字母”“纯预览”。
 切换不需要关闭程序，也不重新打开摄像头。模型首次使用时加载，之后复用。
@@ -19,7 +19,7 @@
 画面只在树莓派本地监听，通过 SSH 隧道访问。切换功能直接点击页面按钮。
 退出整个程序时才按 Ctrl+C；同一时间仅运行一个摄像头程序。
 也可在电脑 PowerShell 用一条命令同时启动程序和隧道：
-  ssh -t -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:127.0.0.1:8080 rpi4b "cd /home/dav/embedded_lab/lab_ai && bash run.sh"
+  ssh -t -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:127.0.0.1:8080 rpi4b "cd ~/raspberry-pi-vision && bash run.sh"
 保持窗口打开，浏览器访问 http://127.0.0.1:18080 。
 以下 face / letters / expression 命令仍可指定启动时的模式，启动后同样支持按钮切换。
 画面方向不正时为各命令追加 --rotate 90/180/270，表示顺时针旋转角度。
@@ -42,7 +42,7 @@
 空白输入会被过滤，但任意非字母图形仍可能被分类为某个字母。
 电脑训练：62,400张训练图；独立测试：20,800张；准确率90.2885%，前三候选命中率98.2404%。
 该准确率属于EMNIST测试集，不能当作摄像头现场准确率。摄像头效果必须单独记录。
-复现实验：电脑虚拟环境运行 train_letters.py；随机种子2026；模型仅保存权重，无需在Pi安装sklearn。
+复现训练：电脑虚拟环境运行 train_letters.py；随机种子2026；模型仅保存权重，无需在Pi安装sklearn。
 
 四、表情分类（YuNet + Progressive Teacher/MobileFaceNet）
   bash run.sh expression
@@ -66,7 +66,7 @@
 已验证：OV5647枚举及640x480实际采集、OpenCV/Picamera2兼容、公开样本的人脸检测、
 表情模型推理、字母A识别、空白过滤、浏览器预览、资源释放和记录文件。
 output/verification.json 为部署后离线功能检查，不代表真实场景准确率。
-verify_lab.py 还会在同一个视频进程中往返切换各模式，检查按钮入口、结果字段与连续日志。
+verify.py 还会在同一个视频进程中往返切换各模式，检查按钮入口、结果字段与连续日志。
 尚需人脸检测、纸面字母识别及表情现场演示；这些需要用户摆放镜头与样本。
 
 来源及许可
