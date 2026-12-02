@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>树莓派视觉实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#f0dfc1;color:#5d5345;font:16px system-ui}main{max-width:1000px;margin:auto}p{color:#71634f;line-height:1.6}.modes{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 12px}button{font:inherit;padding:11px 19px;border:1px solid #c5aa80;border-radius:9px;background:#f8edd9;color:#5d4932;cursor:pointer}button:hover{background:#f6e2c1;border-color:#df8427}button[aria-pressed="true"]{background:#ef922b;color:#382715;border-color:#df8427;font-weight:650}button:focus-visible{outline:3px solid #9c4c12;outline-offset:3px}button:disabled{opacity:.5;cursor:wait}#health{color:#92501d;margin:0 0 10px}#error{color:#9b3020}img{display:block;max-width:100%;max-height:65vh;background:#e5cfaa;border:1px solid #c5aa80;border-radius:12px}details{margin-top:18px;color:#71634f}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8edd9;padding:18px;border-radius:12px;font-size:14px}@media(max-width:540px){body{padding:16px}.modes button{flex:1 1 40%;padding:12px 8px}}
+</style>
+</head>
+<body><main>
+<nav class="modes" aria-label="切换识别功能">
+<button type="button" data-mode="face" aria-pressed="false" disabled>人脸检测</button>
+<button type="button" data-mode="expression" aria-pressed="false" disabled>表情识别</button>
+<button type="button" data-mode="letters" aria-pressed="false" disabled>手写字母</button>
+<button type="button" data-mode="preview" aria-pressed="false" disabled>纯预览</button>
+</nav>
+<p id="health" role="status">正在连接…</p><p id="error" role="alert" hidden></p>
+<img id="frame" alt="摄像头实时画面">
+<details><summary>查看详细结果与帧号</summary><pre id="status">正在连接…</pre></details>
+</main>
+<script>
+const img=document.querySelector('#frame'),health=document.querySelector('#health'),status=document.querySelector('#status');
+const error=document.querySelector('#error');
+const buttons=[...document.querySelectorAll('[data-mode]')];
+const names={preview:'纯预览',face:'人脸检测',expression:'表情识别',letters:'手写字母'};
+let connected=false,sending=false,imageLoading=false;
+function updateButtons(){for(const b of buttons)b.disabled=!connected||sending;}
+function showError(message){error.textContent=message||'';error.hidden=!message;}
+function render(d){
+  status.textContent=JSON.stringify(d,null,2);
+  const switching=d.requested_mode&&d.requested_mode!==d.mode;
+  health.textContent=d.mode?(switching?'正在切换到 '+names[d.requested_mode]+'…':'已连接 · '+names[d.mode]):'正在等待摄像头第一帧…';
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.mode===d.mode));
+  showError(d.mode_error);
+}
+for(const b of buttons)b.addEventListener('click',async()=>{
+  if(sending)return;
+  sending=true;updateButtons();showError('');
+  health.textContent='正在请求切换到 '+names[b.dataset.mode]+'…';
+  try{
+    const r=await fetch('/mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:b.dataset.mode})});
+    if(!r.ok)throw Error('HTTP '+r.status);
+  }catch(e){showError('切换未确认，请检查连接后重试。');}
+  finally{sending=false;updateButtons();}
+});
+img.onload=img.onerror=()=>{imageLoading=false;};
+async function refresh(){
+  try{
+    const r=await fetch('/status',{cache:'no-store'});if(!r.ok)throw Error(r.status);
+    const d=await r.json();connected=true;render(d);
+    if(!imageLoading&&d.mode){imageLoading=true;img.src='/frame.jpg?t='+Date.now();}
+  }catch(e){connected=false;health.textContent='连接已断开：请确认程序仍在运行，SSH 转发窗口保持打开。';}
+  updateButtons();setTimeout(refresh,400);
+}
+refresh();
+</script></body></html>

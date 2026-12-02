@@ -1,0 +1,49 @@
+{
+  "updated_files": {
+    "README.txt": "54c3fbd9f044a89520f000bd42f4982e2811bd76e56e480851a5a01c451faec2",
+    "vision_lab.py": "fda0b159dd4dc5f5b5cab5bf8a87894d25861d83f719c9f03919eb796f2d4e97",
+    "viewer.html": "a821c168a84f0801d7dd4a6792b936c6d2958d9162a732f04a7ea6de50e7ee76",
+    "verify_lab.py": "34fa007c5875896e297338f23fc8da73ca39e72cae8748da89caa972712fff68"
+  },
+  "backup_directory": "/home/dav/embedded_lab/lab_ai/output/upgrade_20261112_modes/backup_before_update",
+  "verification": {
+    "public_example_faces_detected": 5,
+    "blank_frame_no_faces": true,
+    "expression_output_class": 3,
+    "expression_output_score": 0.9999,
+    "letter_sample_A": true,
+    "blank_paper_rejected": true,
+    "face_cli_without_enrollment": true,
+    "live_mode_switches": [
+      "face",
+      "expression",
+      "letters",
+      "face",
+      "preview",
+      "expression",
+      "letters",
+      "preview"
+    ],
+    "invalid_mode_requests_rejected": true,
+    "model_failure_keeps_stream_and_recovers": true,
+    "http_preview_and_logs": true,
+    "seconds": 26.94
+  },
+  "camera_switches": [
+    "MODE_CHANGED=face",
+    "MODE_CHANGED=expression",
+    "MODE_CHANGED=letters",
+    "MODE_CHANGED=face",
+    "MODE_CHANGED=preview",
+    "MODE_CHANGED=letters"
+  ],
+  "camera_started_once": true,
+  "camera_clean_exit": true,
+  "production_smoke": {
+    "mode": "preview",
+    "frame": 2,
+    "elapsed": 0.4,
+    "processing_ms": 4.5
+  },
+  "remaining_vision_processes": []
+}

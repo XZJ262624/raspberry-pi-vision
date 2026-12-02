@@ -1,0 +1,11 @@
+{
+  "public_example_faces_detected": 5,
+  "blank_frame_no_faces": true,
+  "expression_output_class": 3,
+  "expression_output_score": 0.9999,
+  "letter_sample_A": true,
+  "blank_paper_rejected": true,
+  "face_cli_without_enrollment": true,
+  "http_preview_and_logs": true,
+  "seconds": 7.72
+}

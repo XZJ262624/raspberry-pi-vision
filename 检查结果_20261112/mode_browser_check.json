@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-11-11T16:39:50.340Z",
+  "steps": [
+    {
+      "mode": "face",
+      "frame": 101,
+      "result": "当前画面检测到 0 张人脸"
+    },
+    {
+      "mode": "expression",
+      "frame": 103,
+      "result": "当前未检测到人脸"
+    },
+    {
+      "mode": "letters",
+      "frame": 105,
+      "result": "候选字母：H（-0.02）、M（-0.96）、T（-1.33）\n分数为 SVM 分类分数，不是概率。"
+    },
+    {
+      "mode": "face",
+      "frame": 107,
+      "result": "当前画面检测到 0 张人脸"
+    },
+    {
+      "mode": "preview",
+      "frame": 109,
+      "result": "纯预览 · 点击上方按钮开始识别"
+    },
+    {
+      "mode": "letters",
+      "frame": 111,
+      "result": "候选字母：H（0.26）、M（-0.51）、N（-1.94）\n分数为 SVM 分类分数，不是概率。"
+    }
+  ],
+  "javascript_errors": [],
+  "mobile_no_overflow": true
+}
